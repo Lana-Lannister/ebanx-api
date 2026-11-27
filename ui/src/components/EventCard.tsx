@@ -31,8 +31,8 @@ export function EventCard({
   return (
     <Card variant="outlined" sx={{ height: "100%" }}>
       <CardContent>
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
-          <Typography variant="subtitle1" fontWeight={600}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1.5 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
             {title}
           </Typography>
           <Chip label="POST /event" size="small" variant="outlined" />

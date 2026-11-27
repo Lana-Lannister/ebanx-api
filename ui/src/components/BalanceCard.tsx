@@ -23,8 +23,8 @@ export function BalanceCard() {
   return (
     <Card variant="outlined" sx={{ height: "100%" }}>
       <CardContent>
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
-          <Typography variant="subtitle1" fontWeight={600}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1.5 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
             Balance
           </Typography>
           <Chip label="GET" size="small" variant="outlined" />

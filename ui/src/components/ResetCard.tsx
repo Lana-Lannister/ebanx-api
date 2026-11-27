@@ -13,8 +13,8 @@ export function ResetCard() {
   return (
     <Card variant="outlined">
       <CardContent>
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
-          <Typography variant="subtitle1" fontWeight={600}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
             Reset
           </Typography>
           <Chip label="POST /reset" size="small" variant="outlined" />
