@@ -3,6 +3,20 @@ export type AccountEvent =
   | { type: "withdraw"; origin: string; amount: number }
   | { type: "transfer"; origin: string; destination: string; amount: number }
 
+// Balances are stored as integer minor units (amount * SCALE) so repeated
+// additions never accumulate binary floating-point rounding error the way
+// summing fractional `number`s directly would (e.g. 0.1 + 0.2).
+
+const SCALE = 1_000_000
+
+function toMinorUnits(amount: number): number {
+  return Math.round(amount * SCALE)
+}
+
+function toMajorUnits(minorUnits: number): number {
+  return minorUnits / SCALE
+}
+
 export class Accounts {
   private readonly balances = new Map<string, number>()
 
@@ -11,13 +25,14 @@ export class Accounts {
   }
 
   getBalance(id: string): number | undefined {
-    return this.balances.get(id)
+    const balance = this.balances.get(id)
+    return balance === undefined ? undefined : toMajorUnits(balance)
   }
 
   private changeBalance(id: string, amount: number) {
-    const balance = (this.balances.get(id) ?? 0) + amount
+    const balance = (this.balances.get(id) ?? 0) + toMinorUnits(amount)
     this.balances.set(id, balance)
-    return { id, balance }
+    return { id, balance: toMajorUnits(balance) }
   }
 
   apply(event: AccountEvent) {
@@ -33,7 +48,7 @@ export class Accounts {
     }
 
     if (event.origin === event.destination) {
-      const account = { id: event.origin, balance }
+      const account = { id: event.origin, balance: toMajorUnits(balance) }
       return { origin: account, destination: account }
     }
 
