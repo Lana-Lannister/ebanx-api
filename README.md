@@ -6,6 +6,8 @@ This API implements the EBANX challenge with Node.js, TypeScript, and Express. A
 
 TypeScript is used instead of plain JavaScript specifically to catch type errors at compile time rather than at runtime. The `AccountEvent` union in `src/accounts.ts` models the three event shapes (`deposit`/`withdraw`/`transfer`) as distinct types, so a mistake like passing the wrong field for an event type, or forgetting one in a branch, is a build failure (`npm run build`/`tsc`) instead of a bug discovered through testing or in production. Business logic (`src/accounts.ts`) is kept separate from the HTTP transport layer (`src/app.ts`) so the former can be type-checked and unit-tested independently of Express.
 
+The UI (`ui/`) uses React with MUI components, built by Vite into `public/`, which Express serves statically. Vite compiles the JSX/TypeScript and bundles the many small MUI/Emotion/React modules into a few static files a browser can load, and gives a fast hot-reload dev loop (`npm run dev:ui`) — a CDN-only setup wasn't a good fit since MUI isn't designed for that and it would have meant losing the same TypeScript type-checking chosen for the backend.
+
 ## Run locally
 
 Use Node.js 22 or later.
