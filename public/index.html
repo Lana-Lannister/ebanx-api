@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EBANX Account API</title>
+<style>
+  :root {
+    --bg: #0f1420;
+    --panel: #171d2e;
+    --border: #2a3147;
+    --text: #e6e9f0;
+    --muted: #8b93a7;
+    --accent: #5b8cff;
+    --accent-hover: #7aa0ff;
+    --ok: #35c97f;
+    --err: #ff5d6c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 2rem 1rem 4rem;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  .sub { color: var(--muted); margin: 0 0 2rem; font-size: .9rem; }
+  .grid {
+    max-width: 880px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .card h2 {
+    font-size: .95rem;
+    margin: 0 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .card h2 .tag {
+    font-size: .65rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: .15rem .5rem;
+  }
+  label {
+    display: block;
+    font-size: .78rem;
+    color: var(--muted);
+    margin: .6rem 0 .25rem;
+  }
+  input {
+    width: 100%;
+    background: #0f1420;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: .5rem .6rem;
+    font-size: .9rem;
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+  button {
+    margin-top: 1rem;
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: .6rem;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button:hover { background: var(--accent-hover); }
+  button.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  button.secondary:hover { border-color: var(--err); color: var(--err); background: transparent; }
+  .result {
+    margin-top: .75rem;
+    font-size: .8rem;
+    font-family: "SF Mono", Menlo, monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+    border-radius: 8px;
+    padding: .5rem .6rem;
+    display: none;
+  }
+  .result.show { display: block; }
+  .result.ok { background: rgba(53, 201, 127, .1); color: var(--ok); border: 1px solid rgba(53, 201, 127, .3); }
+  .result.err { background: rgba(255, 93, 108, .1); color: var(--err); border: 1px solid rgba(255, 93, 108, .3); }
+  .wide { grid-column: 1 / -1; }
+  footer {
+    max-width: 880px;
+    margin: 2rem auto 0;
+    color: var(--muted);
+    font-size: .75rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div style="max-width:880px;margin:0 auto 1.5rem;">
+    <h1>EBANX Account API</h1>
+    <p class="sub">A small UI over <code>/reset</code>, <code>/balance</code> and <code>/event</code>.</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Balance <span class="tag">GET</span></h2>
+      <label for="bal-id">Account ID</label>
+      <input id="bal-id" placeholder="100" />
+      <button onclick="getBalance()">Check balance</button>
+      <div class="result" id="bal-result"></div>
+    </div>
+
+    <div class="card">
+      <h2>Deposit <span class="tag">POST /event</span></h2>
+      <label for="dep-dest">Destination account</label>
+      <input id="dep-dest" placeholder="100" />
+      <label for="dep-amount">Amount</label>
+      <input id="dep-amount" type="number" min="0" step="any" placeholder="10" />
+      <button onclick="submitEvent('deposit')">Deposit</button>
+      <div class="result" id="deposit-result"></div>
+    </div>
+
+    <div class="card">
+      <h2>Withdraw <span class="tag">POST /event</span></h2>
+      <label for="wd-origin">Origin account</label>
+      <input id="wd-origin" placeholder="100" />
+      <label for="wd-amount">Amount</label>
+      <input id="wd-amount" type="number" min="0" step="any" placeholder="5" />
+      <button onclick="submitEvent('withdraw')">Withdraw</button>
+      <div class="result" id="withdraw-result"></div>
+    </div>
+
+    <div class="card">
+      <h2>Transfer <span class="tag">POST /event</span></h2>
+      <label for="tr-origin">Origin account</label>
+      <input id="tr-origin" placeholder="100" />
+      <label for="tr-dest">Destination account</label>
+      <input id="tr-dest" placeholder="200" />
+      <label for="tr-amount">Amount</label>
+      <input id="tr-amount" type="number" min="0" step="any" placeholder="15" />
+      <button onclick="submitEvent('transfer')">Transfer</button>
+      <div class="result" id="transfer-result"></div>
+    </div>
+
+    <div class="card wide">
+      <h2>Reset <span class="tag">POST /reset</span></h2>
+      <p class="sub" style="margin-bottom:0;">Clears every account in memory. Useful before re-running a sequence.</p>
+      <button class="secondary" onclick="resetAccounts()">Reset all accounts</button>
+      <div class="result" id="reset-result"></div>
+    </div>
+  </div>
+
+  <footer>Requests go to this same server, so no base URL or CORS setup is needed.</footer>
+
+<script>
+  function showResult(id, ok, body) {
+    const el = document.getElementById(id);
+    el.textContent = typeof body === "string" ? body : JSON.stringify(body, null, 2);
+    el.className = "result show " + (ok ? "ok" : "err");
+  }
+
+  async function getBalance() {
+    const id = document.getElementById("bal-id").value.trim();
+    if (!id) return showResult("bal-result", false, "Enter an account ID");
+    try {
+      const res = await fetch(`/balance?account_id=${encodeURIComponent(id)}`);
+      const body = await res.json();
+      showResult("bal-result", res.ok, res.ok ? { account_id: id, balance: body } : body);
+    } catch (e) {
+      showResult("bal-result", false, String(e));
+    }
+  }
+
+  async function submitEvent(type) {
+    let payload = { type };
+    if (type === "deposit") {
+      payload.destination = document.getElementById("dep-dest").value.trim();
+      payload.amount = Number(document.getElementById("dep-amount").value);
+    } else if (type === "withdraw") {
+      payload.origin = document.getElementById("wd-origin").value.trim();
+      payload.amount = Number(document.getElementById("wd-amount").value);
+    } else if (type === "transfer") {
+      payload.origin = document.getElementById("tr-origin").value.trim();
+      payload.destination = document.getElementById("tr-dest").value.trim();
+      payload.amount = Number(document.getElementById("tr-amount").value);
+    }
+
+    const resultId = `${type}-result`;
+    try {
+      const res = await fetch("/event", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const body = await res.json();
+      showResult(resultId, res.ok, body);
+    } catch (e) {
+      showResult(resultId, false, String(e));
+    }
+  }
+
+  async function resetAccounts() {
+    try {
+      const res = await fetch("/reset", { method: "POST" });
+      const text = await res.text();
+      showResult("reset-result", res.ok, text || "OK");
+    } catch (e) {
+      showResult("reset-result", false, String(e));
+    }
+  }
+</script>
+</body>
+</html>
