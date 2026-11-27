@@ -1,9 +1,7 @@
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import express from "express"
-import type { ErrorRequestHandler } from "express"
-import { Accounts, MAX_AMOUNT } from "./accounts.js"
-import type { AccountEvent } from "./accounts.js"
+import express, { type ErrorRequestHandler } from "express"
+import { Accounts, MAX_AMOUNT, type AccountEvent } from "./accounts.js"
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public")
 

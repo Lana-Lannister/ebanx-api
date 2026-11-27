@@ -5,9 +5,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material"
-import { BalanceCard } from "./components/BalanceCard"
-import { EventCard } from "./components/EventCard"
-import { ResetCard } from "./components/ResetCard"
+import { BalanceCard, EventCard, ResetCard } from "./components"
 
 export function App() {
   return (
