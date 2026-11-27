@@ -43,23 +43,36 @@ export class Accounts {
     return this.balances.has(id) || this.balances.size < MAX_ACCOUNTS
   }
 
-  private changeBalance(id: string, amount: number) {
-    const balance = (this.balances.get(id) ?? 0) + toMinorUnits(amount)
-    this.balances.set(id, balance)
-    return { id, balance: toMajorUnits(balance) }
+  // Computes what an account's balance would become after `amount`, without
+  // writing it, so callers can validate every account touched by an event
+  // before committing any of them — otherwise a transfer could debit the
+  // origin and only then discover the destination's resulting balance is
+  // unsafe, leaving the origin wrongly charged.
+  private nextBalance(id: string, amount: number): number | undefined {
+    const next = (this.balances.get(id) ?? 0) + toMinorUnits(amount)
+    return Number.isSafeInteger(next) ? next : undefined
+  }
+
+  private commit(id: string, minorUnits: number) {
+    this.balances.set(id, minorUnits)
+    return { id, balance: toMajorUnits(minorUnits) }
   }
 
   apply(event: AccountEvent) {
     if (event.type === "deposit") {
       if (!this.canCreate(event.destination)) return undefined
-      return { destination: this.changeBalance(event.destination, event.amount) }
+      const next = this.nextBalance(event.destination, event.amount)
+      if (next === undefined) return undefined
+      return { destination: this.commit(event.destination, next) }
     }
 
     const balance = this.balances.get(event.origin)
     if (balance === undefined) return undefined
 
     if (event.type === "withdraw") {
-      return { origin: this.changeBalance(event.origin, -event.amount) }
+      const next = this.nextBalance(event.origin, -event.amount)
+      if (next === undefined) return undefined
+      return { origin: this.commit(event.origin, next) }
     }
 
     if (event.origin === event.destination) {
@@ -68,10 +81,13 @@ export class Accounts {
     }
 
     if (!this.canCreate(event.destination)) return undefined
+    const nextOrigin = this.nextBalance(event.origin, -event.amount)
+    const nextDestination = this.nextBalance(event.destination, event.amount)
+    if (nextOrigin === undefined || nextDestination === undefined) return undefined
 
     return {
-      origin: this.changeBalance(event.origin, -event.amount),
-      destination: this.changeBalance(event.destination, event.amount),
+      origin: this.commit(event.origin, nextOrigin),
+      destination: this.commit(event.destination, nextDestination),
     }
   }
 }
