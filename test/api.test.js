@@ -97,6 +97,14 @@ test("negative amount is rejected", async () => {
   await postEvent({ type: "deposit", destination: "100", amount: -5 }, 400, { error: "Invalid event" })
 })
 
+test("amount above the maximum is rejected", async () => {
+  await postEvent(
+    { type: "deposit", destination: "100", amount: 1_000_000_001 },
+    400,
+    { error: "Invalid event" },
+  )
+})
+
 test("amount that overflows to Infinity is rejected", async () => {
   await postBody(
     '{"type":"deposit","destination":"100","amount":1e400}',

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { Accounts } from "../dist/accounts.js"
+import { Accounts, MAX_ACCOUNTS } from "../dist/accounts.js"
 
 test("getBalance returns undefined for an account that was never touched", () => {
   const accounts = new Accounts()
@@ -73,6 +73,33 @@ test("repeated fractional deposits don't accumulate floating-point drift", () =>
     accounts.apply({ type: "deposit", destination: "100", amount: 0.1 })
   }
   assert.equal(accounts.getBalance("100"), 1)
+})
+
+test("deposit to a new account is rejected once the account cap is reached", () => {
+  const accounts = new Accounts()
+  for (let i = 0; i < MAX_ACCOUNTS; i++) {
+    accounts.apply({ type: "deposit", destination: `account-${i}`, amount: 1 })
+  }
+  assert.deepEqual(
+    accounts.apply({ type: "deposit", destination: "one-too-many", amount: 1 }),
+    undefined,
+  )
+  // An existing account can still be topped up past the cap.
+  assert.deepEqual(accounts.apply({ type: "deposit", destination: "account-0", amount: 1 }), {
+    destination: { id: "account-0", balance: 2 },
+  })
+})
+
+test("transfer to a new destination is rejected once the account cap is reached", () => {
+  const accounts = new Accounts()
+  accounts.apply({ type: "deposit", destination: "origin", amount: 10 })
+  for (let i = 0; i < MAX_ACCOUNTS - 1; i++) {
+    accounts.apply({ type: "deposit", destination: `account-${i}`, amount: 1 })
+  }
+  assert.deepEqual(
+    accounts.apply({ type: "transfer", origin: "origin", destination: "one-too-many", amount: 1 }),
+    undefined,
+  )
 })
 
 test("reset clears all accounts", () => {
