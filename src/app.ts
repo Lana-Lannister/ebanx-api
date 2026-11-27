@@ -2,7 +2,7 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import express from "express"
 import type { ErrorRequestHandler } from "express"
-import { Accounts } from "./accounts.js"
+import { Accounts, MAX_AMOUNT } from "./accounts.js"
 import type { AccountEvent } from "./accounts.js"
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public")
@@ -10,7 +10,9 @@ const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", 
 function isAccountEvent(value: unknown): value is AccountEvent {
   if (typeof value !== "object" || value === null) return false
   const { type, amount, origin, destination } = value as Record<string, unknown>
-  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0) return false
+  if (typeof amount !== "number" || !Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT) {
+    return false
+  }
 
   switch (type) {
     case "deposit":
@@ -31,6 +33,14 @@ const handleJsonError: ErrorRequestHandler = (error, _request, response, next) =
     return
   }
   next(error)
+}
+
+// Catches anything handleJsonError passes on, so an unexpected error never
+// reaches Express's default handler, which would otherwise include a stack
+// trace in the response.
+const handleUnexpectedError: ErrorRequestHandler = (error, _request, response, _next) => {
+  console.error(error)
+  response.status(500).json({ error: "Internal server error" })
 }
 
 export function createApp() {
@@ -71,5 +81,6 @@ export function createApp() {
   })
 
   app.use(handleJsonError)
+  app.use(handleUnexpectedError)
   return app
 }
