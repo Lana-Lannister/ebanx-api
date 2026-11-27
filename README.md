@@ -1,6 +1,10 @@
 # EBANX account API
 
-This API implements the EBANX challenge with Node.js, TypeScript, and Express. Account balances live in memory for the lifetime of a single server process.
+This API implements the EBANX challenge with Node.js, TypeScript, and Express. Account balances live in memory for the lifetime of a single server process as mentioned in the email requirements shared. 
+
+## Design choices
+
+TypeScript is used instead of plain JavaScript specifically to catch type errors at compile time rather than at runtime. The `AccountEvent` union in `src/accounts.ts` models the three event shapes (`deposit`/`withdraw`/`transfer`) as distinct types, so a mistake like passing the wrong field for an event type, or forgetting one in a branch, is a build failure (`npm run build`/`tsc`) instead of a bug discovered through testing or in production. Business logic (`src/accounts.ts`) is kept separate from the HTTP transport layer (`src/app.ts`) so the former can be type-checked and unit-tested independently of Express.
 
 ## Run locally
 
