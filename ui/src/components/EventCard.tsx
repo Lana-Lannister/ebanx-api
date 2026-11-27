@@ -19,13 +19,19 @@ export function EventCard({
   const [values, setValues] = useState<Record<string, string>>({})
   const [amount, setAmount] = useState("")
   const [result, setResult] = useState<ApiResult | null>(null)
+  const [pending, setPending] = useState(false)
 
   async function handleSubmit() {
     const payload: Record<string, unknown> = { type, amount: Number(amount) }
     for (const field of fields) {
       payload[field.name] = values[field.name]?.trim() ?? ""
     }
-    setResult(await postEvent(payload))
+    setPending(true)
+    try {
+      setResult(await postEvent(payload))
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
@@ -63,8 +69,14 @@ export function EventCard({
           />
         </Stack>
 
-        <Button fullWidth variant="contained" sx={{ mt: 2 }} onClick={handleSubmit}>
-          {submitLabel}
+        <Button
+          fullWidth
+          variant="contained"
+          sx={{ mt: 2 }}
+          onClick={handleSubmit}
+          disabled={pending}
+        >
+          {pending ? "Sending…" : submitLabel}
         </Button>
         <ResultAlert result={result} />
       </CardContent>
