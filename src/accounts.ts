@@ -45,9 +45,10 @@ export class Accounts {
 
   // Computes what an account's balance would become after `amount`, without
   // writing it, so callers can validate every account touched by an event
-  // before committing any of them — otherwise a transfer could debit the
+  // before committing any of them, otherwise a transfer could debit the
   // origin and only then discover the destination's resulting balance is
   // unsafe, leaving the origin wrongly charged.
+
   private nextBalance(id: string, amount: number): number | undefined {
     const next = (this.balances.get(id) ?? 0) + toMinorUnits(amount)
     return Number.isSafeInteger(next) ? next : undefined

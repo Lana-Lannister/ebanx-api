@@ -2,22 +2,37 @@ import {
   Box,
   Container,
   Grid,
+  IconButton,
   Stack,
+  Tooltip,
   Typography,
 } from "@mui/material"
-import { BalanceCard, EventCard, ResetCard } from "./components"
+import { BalanceCard, EventCard, GitHubIcon, ResetCard } from "./components"
 
 export function App() {
   return (
     <Box sx={{ minHeight: "100vh", py: 6 }}>
       <Container maxWidth="md">
-        <Stack spacing={0.5} sx={{ mb: 4 }}>
-          <Typography variant="h5" sx={{ fontWeight: 700 }}>
-            EBANX Account API
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            A small UI over <code>/reset</code>, <code>/balance</code> and <code>/event</code>.
-          </Typography>
+        <Stack direction="row" sx={{ alignItems: "flex-start", justifyContent: "space-between", mb: 4 }}>
+          <Stack spacing={0.5}>
+            <Typography variant="h5" sx={{ fontWeight: 700 }}>
+              EBANX Account API
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              A small UI over <code>/reset</code>, <code>/balance</code> and <code>/event</code>.
+            </Typography>
+          </Stack>
+          <Tooltip title="View source on GitHub">
+            <IconButton
+              component="a"
+              href="https://github.com/Lana-Lannister/ebanx-api"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="View source on GitHub"
+            >
+              <GitHubIcon />
+            </IconButton>
+          </Tooltip>
         </Stack>
 
         <Grid container spacing={2}>
