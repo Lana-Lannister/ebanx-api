@@ -37,15 +37,15 @@ export function App() {
 
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <BalanceCard />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
             <EventCard
               title="Deposit"
               type="deposit"
               fields={[{ name: "destination", label: "Destination account" }]}
               submitLabel="Deposit"
             />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <BalanceCard />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <EventCard
